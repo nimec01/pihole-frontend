@@ -30,3 +30,6 @@ logs
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Pi-Hole
+etc-pihole/
