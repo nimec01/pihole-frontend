@@ -8,15 +8,17 @@
       "installOhMyZsh": true,
       "configureZshAsDefaultShell": true
     },
-    "ghcr.io/w3cj/devcontainer-features/firewall:latest": {
-      "verbose": true,
-      "hosts": "172.65.90.20,172.65.90.21,172.65.90.22,172.65.90.23,opencode.ai,nuxt.com,deb.debian.org",
-      "githubIps": true,
-      "githubDomains": true,
-      "npmRegistry": true,
-      "context7Mcp": true,
-      "vscodeMarketplace": true
-    }
+    // "ghcr.io/w3cj/devcontainer-features/firewall:latest": {
+    //   "verbose": true,
+    //   "hosts": "172.65.90.20,172.65.90.21,172.65.90.22,172.65.90.23,opencode.ai,nuxt.com,deb.debian.org,production.cloudfront.docker.com",
+    //   "githubIps": true,
+    //   "githubDomains": true,
+    //   "npmRegistry": true,
+    //   "context7Mcp": true,
+    //   "vscodeMarketplace": true,
+    //   "dockerRegistry": true
+    // },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
   "customizations": {
     "vscode": {
