@@ -13,6 +13,10 @@ export default defineNuxtConfig({
       token: '',
       manualIpEnabled: false,
     },
+    public: {
+      statsRefreshIntervalMs: 30_000,
+      queryLogRefreshIntervalMs: 5_000,
+    },
   },
   modules: [
     'unplugin-icons/nuxt',
