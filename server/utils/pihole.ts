@@ -1,8 +1,10 @@
 import type { H3Event } from 'h3';
+import { getRequestIP } from 'h3';
 
 interface PiholeConfig {
   url: string;
   token: string;
+  manualIpEnabled: boolean;
 }
 
 interface PiholeSession {
@@ -43,11 +45,16 @@ let loginPromise: Promise<string> | null = null;
 
 const SESSION_EXPIRY_BUFFER_SECONDS = 60;
 
+function isEnabled(value: unknown): boolean {
+  return value === true || value === 'true';
+}
+
 function getConfig(event: H3Event): PiholeConfig {
   const { pihole } = useRuntimeConfig(event);
   return {
     url: (pihole.url ?? '').replace(/\/+$/, ''),
     token: pihole.token ?? '',
+    manualIpEnabled: isEnabled(pihole.manualIpEnabled),
   };
 }
 
@@ -168,4 +175,102 @@ export async function checkPiholeHealth(event: H3Event): Promise<PiholeHealth> {
       error: 'Unable to reach Pi-hole',
     };
   }
+}
+
+export interface MachineIpInfo {
+  ip: string;
+  known: boolean;
+  name: string | null;
+  hwaddr: string | null;
+}
+
+export interface MachineIpResponse {
+  configured: boolean;
+  reachable: boolean;
+  manualEnabled: boolean;
+  detected: MachineIpInfo | null;
+  error: string | null;
+}
+
+interface PiholeNetworkDevice {
+  hwaddr?: string;
+  ips?: Array<{ ip?: string; name?: string | null }>;
+}
+
+function normalizeClientIp(raw: string | null | undefined): string | null {
+  if (!raw) {
+    return null;
+  }
+  const ip = raw.replace(/^::ffff:/, '');
+  return ip === '' ? null : ip;
+}
+
+export async function detectMachineIps(event: H3Event): Promise<MachineIpResponse> {
+  const { url, token, manualIpEnabled } = getConfig(event);
+
+  if (!url || !token) {
+    return {
+      configured: false,
+      reachable: false,
+      manualEnabled: manualIpEnabled,
+      detected: null,
+      error: 'missing-config',
+    };
+  }
+
+  const clientIp = normalizeClientIp(
+    getRequestIP(event, { xForwardedFor: true }) ?? event.node?.req?.socket?.remoteAddress,
+  );
+  if (!clientIp) {
+    return {
+      configured: true,
+      reachable: false,
+      manualEnabled: manualIpEnabled,
+      detected: null,
+      error: 'Could not determine the connecting client IP',
+    };
+  }
+
+  const known = new Map<string, { name: string | null; hwaddr: string | null }>();
+  let reachable = true;
+  let error: string | null = null;
+
+  try {
+    const res = await piholeRequest(event, '/api/network/devices?max_devices=100&max_addresses=20');
+    const body = await res.json().catch(() => null) as PiholeErrorBody & { devices?: PiholeNetworkDevice[] };
+    if (!res.ok) {
+      throw new PiholeApiError(
+        body?.error?.message ?? `Pi-hole API error (${res.status})`,
+        res.status,
+        body?.error?.key,
+      );
+    }
+    for (const device of body?.devices ?? []) {
+      for (const entry of device.ips ?? []) {
+        if (entry.ip && !known.has(entry.ip)) {
+          known.set(entry.ip, {
+            name: entry.name ?? null,
+            hwaddr: device.hwaddr ?? null,
+          });
+        }
+      }
+    }
+  } catch (err) {
+    reachable = false;
+    error = err instanceof PiholeApiError ? err.message : 'Unable to reach Pi-hole';
+  }
+
+  const info = known.get(clientIp);
+  return {
+    configured: true,
+    reachable,
+    manualEnabled: manualIpEnabled,
+    detected: {
+      ip: clientIp,
+      known: info !== undefined,
+      name: info?.name ?? null,
+      hwaddr: info?.hwaddr ?? null,
+    },
+    error,
+  };
 }

@@ -11,6 +11,7 @@ export default defineNuxtConfig({
     pihole: {
       url: '',
       token: '',
+      manualIpEnabled: false,
     },
   },
   modules: [

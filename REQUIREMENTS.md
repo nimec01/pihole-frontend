@@ -1,12 +1,18 @@
 # Pi-hole Frontend — Requirements
 
-A browser-based frontend for [Pi-hole](https://pi-hole.net/) that lets a single user
-configure blocking for **their own machine only**. Unlike the Pi-hole admin dashboard
+A browser-based frontend for [Pi-hole](https://pi-hole.net/) that lets anyone who opens
+it configure blocking for **their own machine only**. Unlike the Pi-hole admin dashboard
 (which applies most settings to all machines at once), this frontend scopes queries,
-stats, and blocking to a single client (identified by IP address).
+stats, and blocking to a single client — the machine of the visitor currently viewing
+the page — identified by IP address.
 
 ## Background & key constraint
 
+- **Deployment model:** there is **one frontend instance per Pi-hole instance**. The
+  instance is hosted (e.g. on the same host as Pi-hole or behind a reverse proxy) and is
+  **not coupled to a specific machine**. Clients open the page from their own machines
+  and manage settings scoped to the machine they are using. "Your machine" therefore
+  always means the visitor's own machine, never a machine the instance is deployed on.
 - Pi-hole's native enable/disable blocking is **global** — there is no per-client
   toggle in the API.
 - To achieve per-machine blocking, this project relies on Pi-hole 6 **group
@@ -32,14 +38,25 @@ the UI instead of silent failures.
 
 ## 2. Per-machine identification
 
-**FR-2.1** The frontend auto-detects the user's machine IP from the Pi-hole network
-API (`/api/network`) and the local machine's network interfaces.
+The frontend manages the machine of the **visiting client**: whoever opened the page.
+Identification is per-visitor (per browser), never per-instance, so the instance is not
+coupled to a fixed machine.
 
-**FR-2.2** The user can manually override the machine IP (e.g. when the machine has
-multiple interfaces or a static IP is preferred).
+**FR-2.1** The frontend auto-detects **exactly one IP** — the connecting client's IP,
+taken from the request — and cross-references it with the Pi-hole network API
+(`/api/network/devices`) to confirm it as a known client and attach the name Pi-hole
+records for it.
 
-**FR-2.3** The detected/selected IP is persisted and shown in the UI so the user
-always knows which machine is being managed.
+**FR-2.2** The user can manually override their machine IP (e.g. when the connecting
+IP differs from the IP Pi-hole records for the machine, such as behind NAT or a VPN).
+Overrides apply only to the visitor's own browser and never affect other clients.
+
+**FR-2.3** The detected/selected IP is persisted per browser (localStorage) and shown
+in the UI so the visitor always knows which machine is being managed.
+
+> **Note:** The connecting IP is read from the request. When the frontend is served
+> behind a reverse proxy, the proxy must be configured to forward the real client IP
+> (e.g. `X-Forwarded-For`); otherwise the proxy's own address is detected instead.
 
 ## 3. Dashboard (my machine only)
 
