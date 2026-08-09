@@ -2,7 +2,7 @@
 import CheckIcon from '~icons/lucide/check';
 import RefreshIcon from '~icons/lucide/refresh-cw';
 
-const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled } = usePiholeHealth();
+const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled, authStatus, authLabel } = usePiholeHealth();
 
 const {
   detection: machineDetection,
@@ -14,16 +14,6 @@ const {
   refresh: refreshMachine,
   isValidIpv4,
 } = usePiholeMachine();
-
-const authStateLabel = computed(() => {
-  if (!health.value?.configured) {
-    return 'Not configured';
-  }
-  if (!health.value.reachable) {
-    return 'Unavailable';
-  }
-  return health.value.authenticated ? 'Authenticated' : 'Auth failed';
-});
 
 const manualIp = ref('');
 const manualError = ref<string | null>(null);
@@ -69,7 +59,8 @@ function useDetectedIp() {
         <div role="alert" class="alert alert-warning sm:alert-horizontal">
           <span>
             <strong>Pi-hole is not configured yet.</strong>
-            The frontend needs the Pi-hole URL and API token before it can connect.
+            The frontend needs the Pi-hole URL before it can connect. An API token is
+            optional when Pi-hole allows unauthenticated API access.
           </span>
         </div>
 
@@ -90,13 +81,14 @@ function useDetectedIp() {
               <li>
                 Set <code>NUXT_PIHOLE_TOKEN</code> to your Pi-hole web interface
                 password or an app password (Pi-hole v6 uses session-based
-                authentication).
+                authentication). This is optional if your Pi-hole allows
+                unauthenticated API access.
               </li>
               <li>Restart the app and reload this page.</li>
             </ol>
             <div class="mockup-code mt-4">
               <pre data-prefix="$"><code>NUXT_PIHOLE_URL=http://192.168.1.10:8080</code></pre>
-              <pre data-prefix="$"><code>NUXT_PIHOLE_TOKEN=your-password-here</code></pre>
+              <pre data-prefix="$"><code>NUXT_PIHOLE_TOKEN=your-password-here # optional if Pi-hole allows unauthenticated access</code></pre>
             </div>
             <div class="card-actions mt-4">
               <button class="btn" :disabled="loading" @click="refresh">
@@ -108,10 +100,25 @@ function useDetectedIp() {
       </div>
 
       <div v-else class="space-y-6">
-        <div role="alert" class="alert sm:alert-horizontal" :class="isConnected ? 'alert-success' : 'alert-error'">
+        <div
+          role="alert"
+          class="alert sm:alert-horizontal"
+          :class="isConnected ? 'alert-success' : authStatus === 'auth-required' ? 'alert-warning' : 'alert-error'"
+        >
           <span>
             <template v-if="isConnected">
-              Connected to Pi-hole at <code>{{ health.url }}</code>.
+              <template v-if="authStatus === 'unauthenticated'">
+                Connected to Pi-hole at <code>{{ health.url }}</code> via unauthenticated
+                API access.
+              </template>
+              <template v-else>
+                Connected to Pi-hole at <code>{{ health.url }}</code>.
+              </template>
+            </template>
+            <template v-else-if="health.reachable && authStatus === 'auth-required'">
+              Pi-hole at <code>{{ health.url }}</code> requires authentication, but no API
+              token is configured. Set <code>NUXT_PIHOLE_TOKEN</code> or enable
+              unauthenticated API access in Pi-hole.
             </template>
             <template v-else-if="health.reachable">
               Pi-hole at <code>{{ health.url }}</code> is reachable but authentication failed.
@@ -145,13 +152,28 @@ function useDetectedIp() {
                     Authentication
                   </dt>
                   <dd>
-                    <span class="badge gap-1" :class="health.authenticated ? 'badge-success' : 'badge-error'">
-                      <span class="status" :class="health.authenticated ? 'status-success' : 'status-error'" />
-                      {{ authStateLabel }}
+                    <span
+                      class="badge gap-1"
+                      :class="{
+                        'badge-success': authStatus === 'authenticated' || authStatus === 'unauthenticated',
+                        'badge-warning': authStatus === 'auth-required',
+                        'badge-error': authStatus === 'auth-failed' || authStatus === 'unavailable',
+                      }"
+                      :title="authStatus === 'unauthenticated' ? 'Pi-hole allows unauthenticated API access' : undefined"
+                    >
+                      <span
+                        class="status"
+                        :class="{
+                          'status-success': authStatus === 'authenticated' || authStatus === 'unauthenticated',
+                          'status-warning': authStatus === 'auth-required',
+                          'status-error': authStatus === 'auth-failed' || authStatus === 'unavailable',
+                        }"
+                      />
+                      {{ authLabel }}
                     </span>
                   </dd>
                 </div>
-                <div v-if="health.authenticated" class="flex items-center justify-between gap-4">
+                <div v-if="health.blocking !== null" class="flex items-center justify-between gap-4">
                   <dt class="opacity-70">
                     Blocking (global)
                   </dt>

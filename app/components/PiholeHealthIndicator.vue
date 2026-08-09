@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RefreshIcon from '~icons/lucide/refresh-cw';
 
-const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled } = usePiholeHealth();
+const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled, authStatus } = usePiholeHealth();
 </script>
 
 <template>
@@ -12,7 +12,7 @@ const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled } = 
     <template v-else-if="!health.configured">
       <div
         class="badge badge-warning gap-1"
-        title="Pi-hole URL and token are not configured. See the setup guide on the home page."
+        title="Pi-hole URL is not configured. See the setup guide on the home page."
       >
         <span class="status status-warning" />
         Setup required
@@ -21,20 +21,33 @@ const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled } = 
     <template v-else>
       <div
         class="badge gap-1"
-        :class="isConnected ? 'badge-success' : 'badge-error'"
+        :class="{
+          'badge-success': isConnected,
+          'badge-warning': authStatus === 'auth-required',
+          'badge-error': !isConnected && authStatus !== 'auth-required',
+        }"
         :title="health.error ?? undefined"
       >
-        <span class="status" :class="isConnected ? 'status-success' : 'status-error'" />
+        <span
+          class="status"
+          :class="{
+            'status-success': isConnected,
+            'status-warning': authStatus === 'auth-required',
+            'status-error': !isConnected && authStatus !== 'auth-required',
+          }"
+        />
         {{
           isConnected
             ? 'Connected'
-            : health.reachable
-              ? 'Auth failed'
-              : 'Unreachable'
+            : authStatus === 'auth-required'
+              ? 'Auth required'
+              : health.reachable
+                ? 'Auth failed'
+                : 'Unreachable'
         }}
       </div>
       <div
-        v-if="health.authenticated"
+        v-if="health.blocking !== null"
         class="badge gap-1"
         :class="blockingEnabled ? 'badge-success' : 'badge-warning'"
         title="Global Pi-hole blocking state"

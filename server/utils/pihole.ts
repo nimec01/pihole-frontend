@@ -33,6 +33,7 @@ export class PiholeApiError extends Error {
 
 export interface PiholeHealth {
   configured: boolean;
+  tokenConfigured: boolean;
   url: string;
   reachable: boolean;
   authenticated: boolean;
@@ -103,16 +104,20 @@ async function getSid(event: H3Event): Promise<string> {
 }
 
 export async function piholeRequest(event: H3Event, path: string, options: RequestInit = {}): Promise<Response> {
-  const { url } = getConfig(event);
+  const { url, token } = getConfig(event);
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
-  headers.set('X-FTL-SID', await getSid(event));
 
-  let res = await fetch(`${url}${path}`, { ...options, headers });
-
-  if (isUnauthorized(res)) {
-    session = null;
+  let res: Response;
+  if (token) {
     headers.set('X-FTL-SID', await getSid(event));
+    res = await fetch(`${url}${path}`, { ...options, headers });
+    if (isUnauthorized(res)) {
+      session = null;
+      headers.set('X-FTL-SID', await getSid(event));
+      res = await fetch(`${url}${path}`, { ...options, headers });
+    }
+  } else {
     res = await fetch(`${url}${path}`, { ...options, headers });
   }
 
@@ -122,9 +127,10 @@ export async function piholeRequest(event: H3Event, path: string, options: Reque
 export async function checkPiholeHealth(event: H3Event): Promise<PiholeHealth> {
   const { url, token } = getConfig(event);
 
-  if (!url || !token) {
+  if (!url) {
     return {
       configured: false,
+      tokenConfigured: token !== '',
       url,
       reachable: false,
       authenticated: false,
@@ -137,9 +143,12 @@ export async function checkPiholeHealth(event: H3Event): Promise<PiholeHealth> {
     const res = await piholeRequest(event, '/api/dns/blocking');
     const body = await res.json().catch(() => null) as PiholeErrorBody & { blocking?: string };
     if (!res.ok) {
-      const message = body?.error?.message ?? `Pi-hole API error (${res.status})`;
+      const message = token
+        ? body?.error?.message ?? `Pi-hole API error (${res.status})`
+        : 'Pi-hole requires authentication, but no API token is configured';
       return {
         configured: true,
+        tokenConfigured: token !== '',
         url,
         reachable: true,
         authenticated: false,
@@ -149,9 +158,10 @@ export async function checkPiholeHealth(event: H3Event): Promise<PiholeHealth> {
     }
     return {
       configured: true,
+      tokenConfigured: token !== '',
       url,
       reachable: true,
-      authenticated: true,
+      authenticated: token !== '',
       blocking: body?.blocking === 'enabled' ? 'enabled' : body?.blocking === 'disabled' ? 'disabled' : null,
       error: null,
     };
@@ -159,6 +169,7 @@ export async function checkPiholeHealth(event: H3Event): Promise<PiholeHealth> {
     if (err instanceof PiholeApiError && err.status === 401) {
       return {
         configured: true,
+        tokenConfigured: token !== '',
         url,
         reachable: true,
         authenticated: false,
@@ -168,6 +179,7 @@ export async function checkPiholeHealth(event: H3Event): Promise<PiholeHealth> {
     }
     return {
       configured: true,
+      tokenConfigured: token !== '',
       url,
       reachable: false,
       authenticated: false,
@@ -347,9 +359,9 @@ function normalizeClientIp(raw: string | null | undefined): string | null {
 }
 
 export async function detectMachineIps(event: H3Event): Promise<MachineIpResponse> {
-  const { url, token, manualIpEnabled } = getConfig(event);
+  const { url, manualIpEnabled } = getConfig(event);
 
-  if (!url || !token) {
+  if (!url) {
     return {
       configured: false,
       reachable: false,
@@ -532,8 +544,8 @@ async function collectRange(event: H3Event, ip: string, from: number, until: num
 }
 
 export async function getMachineStats(event: H3Event, ip: string): Promise<MachineStatsResponse> {
-  const { url, token } = getConfig(event);
-  if (!url || !token) {
+  const { url } = getConfig(event);
+  if (!url) {
     return {
       configured: false,
       reachable: false,
@@ -584,8 +596,8 @@ export async function getMachineQueryLog(
   ip: string,
   filters: PiholeQueryLogFilters = {},
 ): Promise<PiholeQueryLogResponse> {
-  const { url, token } = getConfig(event);
-  if (!url || !token) {
+  const { url } = getConfig(event);
+  if (!url) {
     return {
       configured: false,
       reachable: false,

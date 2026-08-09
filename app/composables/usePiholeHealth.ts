@@ -2,6 +2,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 export interface PiholeHealth {
   configured: boolean;
+  tokenConfigured: boolean;
   url: string;
   reachable: boolean;
   authenticated: boolean;
@@ -9,13 +10,49 @@ export interface PiholeHealth {
   error: string | null;
 }
 
+export type PiholeAuthStatus
+  = | 'not-configured'
+    | 'unavailable'
+    | 'authenticated'
+    | 'unauthenticated'
+    | 'auth-failed'
+    | 'auth-required';
+
 const DEFAULT_POLL_INTERVAL = 30_000;
 
 const health = ref<PiholeHealth | null>(null);
 const loading = ref(false);
 const lastUpdated = ref<Date | null>(null);
 
-const isConnected = computed(() => health.value?.reachable === true && health.value?.authenticated === true);
+const isConnected = computed(() => health.value?.reachable === true && health.value?.error === null);
+
+const authStatus = computed<PiholeAuthStatus>(() => {
+  const h = health.value;
+  if (!h?.configured) {
+    return 'not-configured';
+  }
+  if (!h.reachable) {
+    return 'unavailable';
+  }
+  if (h.authenticated) {
+    return 'authenticated';
+  }
+  if (h.tokenConfigured) {
+    return 'auth-failed';
+  }
+  return h.error ? 'auth-required' : 'unauthenticated';
+});
+
+const AUTH_STATUS_LABEL: Record<PiholeAuthStatus, string> = {
+  'not-configured': 'Not configured',
+  'unavailable': 'Unavailable',
+  'authenticated': 'Authenticated',
+  'unauthenticated': 'Unauthenticated',
+  'auth-failed': 'Auth failed',
+  'auth-required': 'Auth required',
+};
+
+const authLabel = computed(() => AUTH_STATUS_LABEL[authStatus.value]);
 const blockingEnabled = computed(() => health.value?.blocking === 'enabled');
 
 const pollInterval = DEFAULT_POLL_INTERVAL;
@@ -33,6 +70,7 @@ async function refresh() {
   } catch {
     health.value = {
       configured: false,
+      tokenConfigured: false,
       url: '',
       reachable: false,
       authenticated: false,
@@ -89,6 +127,8 @@ export function usePiholeHealth() {
     lastUpdated,
     isConnected,
     blockingEnabled,
+    authStatus,
+    authLabel,
     refresh,
   };
 }
