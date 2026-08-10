@@ -26,7 +26,7 @@ const STORAGE_KEY = 'pihole-frontend:machine-ip';
 const detection = ref<MachineIpResponse | null>(null);
 const loading = ref(false);
 const error = ref<string | null>(null);
-const selected = ref<MachineSelection | null>(loadSelection());
+const selected = ref<MachineSelection | null>(null);
 
 const manualEnabled = computed(() => detection.value?.manualEnabled ?? false);
 
@@ -95,6 +95,7 @@ async function refresh() {
 
 export function usePiholeMachine() {
   onMounted(() => {
+    selected.value ??= loadSelection();
     void refresh();
   });
 

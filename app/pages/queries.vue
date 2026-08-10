@@ -28,10 +28,14 @@ const liveIntervalLabel = computed(() => {
 
 function formatTime(timestamp: number): string {
   const date = new Date(timestamp * 1000);
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return sameDay
-    ? date.toLocaleTimeString()
-    : `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+  return date.toLocaleString(navigator.language, {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
 }
 
 function entryDetails(entry: { blocked: boolean; reason: string | null; upstream: string | null }): string {
@@ -124,82 +128,83 @@ function entryDetails(entry: { blocked: boolean; reason: string | null; upstream
         </span>
       </div>
 
-      <section class="card card-border">
+      <section v-if="loading && !entries.length" class="card card-border">
         <div class="card-body">
-          <div v-if="loading && !entries.length" class="space-y-3">
+          <div class="space-y-3">
             <div class="skeleton skeleton-text h-4 w-1/4" />
             <div class="skeleton h-10 w-full" />
             <div class="skeleton h-10 w-full" />
           </div>
+        </div>
+      </section>
 
-          <template v-else>
-            <div v-if="!entries.length" class="py-6 text-center text-sm opacity-60">
-              No queries from your machine match these filters yet.
-            </div>
+      <section v-else-if="!entries.length" class="card card-border">
+        <div class="card-body">
+          <div class="py-6 text-center text-sm opacity-60">
+            No queries from your machine match these filters yet.
+          </div>
+        </div>
+      </section>
 
-            <div v-else class="overflow-x-auto">
-              <table class="table table-sm">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Status</th>
-                    <th>Type</th>
-                    <th>Domain</th>
-                    <th>Details</th>
-                    <th class="text-right">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="entry in entries" :key="entry.id">
-                    <td class="whitespace-nowrap text-sm">
-                      {{ formatTime(entry.time) }}
-                    </td>
-                    <td>
-                      <span
-                        class="badge badge-sm"
-                        :class="entry.blocked ? 'badge-error' : 'badge-success'"
-                        :title="entry.status ?? ''"
-                      >
-                        {{ entry.blocked ? 'Blocked' : 'Allowed' }}
-                      </span>
-                    </td>
-                    <td>
-                      <span class="badge badge-sm badge-ghost">{{ entry.type }}</span>
-                    </td>
-                    <td class="max-w-64 font-mono text-sm">
-                      <span class="block truncate">{{ entry.domain }}</span>
-                    </td>
-                    <td class="text-sm opacity-70">
-                      {{ entryDetails(entry) }}
-                    </td>
-                    <td>
-                      <div class="flex justify-end gap-1">
-                        <div class="tooltip tooltip-top" data-tip="Per-machine block rules arrive in a later update">
-                          <button class="btn btn-xs" disabled>
-                            Block
-                          </button>
-                        </div>
-                        <div class="tooltip tooltip-top" data-tip="Per-machine allow rules arrive in a later update">
-                          <button class="btn btn-xs" disabled>
-                            Allow
-                          </button>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div v-if="hasMore" class="card-actions justify-center pt-2">
-              <button class="btn" :disabled="loadingMore" @click="loadMore">
-                <RefreshIcon v-if="loadingMore" class="size-4 animate-spin" />
-                Load older queries
-              </button>
-            </div>
-          </template>
+      <section v-else>
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Type</th>
+              <th>Domain</th>
+              <th>Details</th>
+              <th class="text-right">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="entry in entries" :key="entry.id">
+              <td class="whitespace-nowrap text-sm">
+                {{ formatTime(entry.time) }}
+              </td>
+              <td>
+                <span
+                  class="badge badge-sm"
+                  :class="entry.blocked ? 'badge-error' : 'badge-success'"
+                  :title="entry.status ?? ''"
+                >
+                  {{ entry.blocked ? 'Blocked' : 'Allowed' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-sm badge-ghost">{{ entry.type }}</span>
+              </td>
+              <td class="font-mono text-sm">
+                <span class="block truncate">{{ entry.domain }}</span>
+              </td>
+              <td class="max-w-56 text-sm opacity-70">
+                <span class="block truncate">{{ entryDetails(entry) }}</span>
+              </td>
+              <td>
+                <div class="flex justify-end gap-1">
+                  <div class="tooltip tooltip-top" data-tip="Per-machine block rules arrive in a later update">
+                    <button class="btn btn-xs" disabled>
+                      Block
+                    </button>
+                  </div>
+                  <div class="tooltip tooltip-top" data-tip="Per-machine allow rules arrive in a later update">
+                    <button class="btn btn-xs" disabled>
+                      Allow
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-if="hasMore" class="card-actions justify-center pt-2">
+          <button class="btn" :disabled="loadingMore" @click="loadMore">
+            <RefreshIcon v-if="loadingMore" class="size-4 animate-spin" />
+            Load older queries
+          </button>
         </div>
       </section>
     </template>
