@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import RefreshIcon from '~icons/lucide/refresh-cw';
 import SearchIcon from '~icons/lucide/search';
+import TriangleAlertIcon from '~icons/lucide/triangle-alert';
+import XIcon from '~icons/lucide/x';
 
 const { selected: machine } = usePiholeMachine();
 
@@ -20,6 +22,63 @@ const {
   loadMore,
   refreshIntervalMs,
 } = usePiholeQueryLog(ip);
+
+const {
+  actionLoading: rulesActionLoading,
+  actionError: rulesActionError,
+  addRule,
+  removeRule,
+  ruleState,
+  isPending,
+} = usePiholeRules(ip);
+
+function isBlocked(domain: string): boolean {
+  const state = ruleState(domain);
+  return state === 'blocked' || state === 'conflict';
+}
+
+function isAllowed(domain: string): boolean {
+  const state = ruleState(domain);
+  return state === 'allowed' || state === 'conflict';
+}
+
+function hasConflict(domain: string): boolean {
+  return ruleState(domain) === 'conflict';
+}
+
+function toggleRule(type: 'block' | 'allow', entry: { blocked: boolean; domain: string }) {
+  if (type === 'block') {
+    if (isBlocked(entry.domain)) {
+      void removeRule('block', entry.domain);
+    } else if (!entry.blocked) {
+      void addRule('block', entry.domain);
+    }
+  } else if (isAllowed(entry.domain)) {
+    void removeRule('allow', entry.domain);
+  } else {
+    void addRule('allow', entry.domain);
+  }
+}
+
+function blockButtonLabel(entry: { blocked: boolean; domain: string }): string {
+  if (isBlocked(entry.domain)) {
+    return 'Unblock';
+  }
+  if (entry.blocked) {
+    return 'Blocked';
+  }
+  return 'Block';
+}
+
+function blockButtonTitle(entry: { blocked: boolean; domain: string }): string {
+  if (isBlocked(entry.domain)) {
+    return `Remove ${entry.domain} from your blocklist`;
+  }
+  if (entry.blocked) {
+    return `${entry.domain} is already blocked by Pi-hole. Add an allow rule to unblock it for your machine.`;
+  }
+  return `Block ${entry.domain} for your machine`;
+}
 
 const liveIntervalLabel = computed(() => {
   const seconds = Math.max(2, Math.round(refreshIntervalMs / 1000));
@@ -107,6 +166,13 @@ function entryDetails(entry: { blocked: boolean; reason: string | null; upstream
         </span>
       </div>
 
+      <div v-if="rulesActionError" role="alert" class="alert alert-error sm:alert-horizontal">
+        <span>
+          <strong>The last action failed.</strong>
+          {{ rulesActionError }}
+        </span>
+      </div>
+
       <div class="flex flex-wrap items-center gap-2">
         <select v-model="status" class="select select-sm">
           <option value="all">
@@ -185,15 +251,30 @@ function entryDetails(entry: { blocked: boolean; reason: string | null; upstream
               </td>
               <td>
                 <div class="flex justify-end gap-1">
-                  <div class="tooltip tooltip-top" data-tip="Per-machine block rules arrive in a later update">
-                    <button class="btn btn-xs" disabled>
-                      Block
-                    </button>
-                  </div>
-                  <div class="tooltip tooltip-top" data-tip="Per-machine allow rules arrive in a later update">
-                    <button class="btn btn-xs" disabled>
-                      Allow
-                    </button>
+                  <button
+                    class="btn btn-xs"
+                    :class="isBlocked(entry.domain) && 'btn-error'"
+                    :disabled="rulesActionLoading || isPending(entry.domain, 'block') || (entry.blocked && !isBlocked(entry.domain))"
+                    :title="blockButtonTitle(entry)"
+                    @click="toggleRule('block', entry)"
+                  >
+                    <RefreshIcon v-if="isPending(entry.domain, 'block')" class="size-3 animate-spin" />
+                    <XIcon v-else-if="isBlocked(entry.domain)" class="size-3" />
+                    {{ blockButtonLabel(entry) }}
+                  </button>
+                  <button
+                    class="btn btn-xs"
+                    :class="isAllowed(entry.domain) && 'btn-success'"
+                    :disabled="rulesActionLoading || isPending(entry.domain, 'allow')"
+                    :title="isAllowed(entry.domain) ? `Remove ${entry.domain} from your allowlist` : `Allow ${entry.domain} for your machine`"
+                    @click="toggleRule('allow', entry)"
+                  >
+                    <RefreshIcon v-if="isPending(entry.domain, 'allow')" class="size-3 animate-spin" />
+                    <XIcon v-else-if="isAllowed(entry.domain)" class="size-3" />
+                    {{ isAllowed(entry.domain) ? 'Remove allow' : 'Allow' }}
+                  </button>
+                  <div v-if="hasConflict(entry.domain)" class="tooltip tooltip-top self-center" data-tip="Domain is in both your blocklist and allowlist">
+                    <TriangleAlertIcon class="size-4 text-warning" />
                   </div>
                 </div>
               </td>

@@ -1,10 +1,11 @@
 import type { H3Event } from 'h3';
 import { getRequestIP } from 'h3';
 
-interface PiholeConfig {
+export interface PiholeConfig {
   url: string;
   token: string;
   manualIpEnabled: boolean;
+  perClientBlockingEnabled: boolean;
 }
 
 interface PiholeSession {
@@ -12,7 +13,7 @@ interface PiholeSession {
   expiresAt: number;
 }
 
-interface PiholeErrorBody {
+export interface PiholeErrorBody {
   error?: {
     key?: string;
     message?: string;
@@ -50,12 +51,13 @@ function isEnabled(value: unknown): boolean {
   return value === true || value === 'true';
 }
 
-function getConfig(event: H3Event): PiholeConfig {
-  const { pihole } = useRuntimeConfig(event);
+export function getConfig(event?: H3Event): PiholeConfig {
+  const { pihole } = event ? useRuntimeConfig(event) : useRuntimeConfig();
   return {
     url: (pihole.url ?? '').replace(/\/+$/, ''),
     token: pihole.token ?? '',
     manualIpEnabled: isEnabled(pihole.manualIpEnabled),
+    perClientBlockingEnabled: isEnabled(pihole.perClientBlockingEnabled),
   };
 }
 
@@ -63,7 +65,7 @@ function isUnauthorized(res: Response): boolean {
   return res.status === 401;
 }
 
-async function login(event: H3Event): Promise<string> {
+async function login(event?: H3Event): Promise<string> {
   const { url, token } = getConfig(event);
   const res = await fetch(`${url}/api/auth`, {
     method: 'POST',
@@ -89,7 +91,7 @@ async function login(event: H3Event): Promise<string> {
   return session.sid;
 }
 
-async function getSid(event: H3Event): Promise<string> {
+async function getSid(event?: H3Event): Promise<string> {
   if (session && session.expiresAt > Date.now()) {
     return session.sid;
   }
@@ -103,7 +105,7 @@ async function getSid(event: H3Event): Promise<string> {
   return loginPromise;
 }
 
-export async function piholeRequest(event: H3Event, path: string, options: RequestInit = {}): Promise<Response> {
+export async function piholeRequest(event: H3Event | undefined, path: string, options: RequestInit = {}): Promise<Response> {
   const { url, token } = getConfig(event);
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
@@ -428,7 +430,7 @@ export async function detectMachineIps(event: H3Event): Promise<MachineIpRespons
   };
 }
 
-function throwForBadResponse(res: Response, body: PiholeErrorBody | null) {
+export function throwForBadResponse(res: Response, body: PiholeErrorBody | null) {
   throw new PiholeApiError(
     body?.error?.message ?? `Pi-hole API error (${res.status})`,
     res.status,

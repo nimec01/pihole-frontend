@@ -26,6 +26,16 @@ function isActive(path: string): boolean {
               Query log
             </NuxtLink>
           </li>
+          <li>
+            <NuxtLink to="/blocking" :class="isActive('/blocking') && 'menu-active'">
+              Blocking
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/domains" :class="isActive('/domains') && 'menu-active'">
+              Domain rules
+            </NuxtLink>
+          </li>
         </ul>
       </div>
       <div class="navbar-end">

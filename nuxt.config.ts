@@ -12,10 +12,13 @@ export default defineNuxtConfig({
       url: '',
       token: '',
       manualIpEnabled: false,
+      perClientBlockingEnabled: true,
     },
     public: {
       statsRefreshIntervalMs: 30_000,
       queryLogRefreshIntervalMs: 5_000,
+      blockingRefreshIntervalMs: 10_000,
+      domainRulesRefreshIntervalMs: 15_000,
     },
   },
   modules: [
