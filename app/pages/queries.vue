@@ -146,8 +146,8 @@ function entryDetails(entry: { blocked: boolean; reason: string | null; upstream
     <div v-if="!machine" role="alert" class="alert alert-warning sm:alert-horizontal">
       <span>
         <strong>No machine identified yet.</strong>
-        <NuxtLink to="/" class="link">Identify your machine</NuxtLink>
-        on the home page to see its query log.
+        <NuxtLink to="/overview" class="link">Identify your machine</NuxtLink>
+        on the overview page to see its query log.
       </span>
     </div>
 

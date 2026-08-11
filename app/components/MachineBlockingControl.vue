@@ -133,8 +133,8 @@ function applyCustomPause() {
     <div v-if="!machine" role="alert" class="alert alert-warning sm:alert-horizontal">
       <span>
         <strong>No machine identified yet.</strong>
-        <NuxtLink to="/" class="link">Identify your machine</NuxtLink>
-        on the home page to control its blocking.
+        <NuxtLink to="/overview" class="link">Identify your machine</NuxtLink>
+        on the overview page to control its blocking.
       </span>
     </div>
 
@@ -158,7 +158,7 @@ function applyCustomPause() {
         <div v-if="!status.configured" role="alert" class="alert alert-warning sm:alert-horizontal">
           <span>
             <strong>Pi-hole is not configured yet.</strong>
-            <NuxtLink to="/" class="link">Set it up on the home page</NuxtLink>
+            <NuxtLink to="/overview" class="link">Set it up on the overview page</NuxtLink>
             to control blocking.
           </span>
         </div>

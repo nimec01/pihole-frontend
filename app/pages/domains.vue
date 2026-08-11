@@ -73,8 +73,8 @@ function applyNewRule(type: 'block' | 'allow') {
     <div v-if="!machine" role="alert" class="alert alert-warning sm:alert-horizontal">
       <span>
         <strong>No machine identified yet.</strong>
-        <NuxtLink to="/" class="link">Identify your machine</NuxtLink>
-        on the home page to manage its domain rules.
+        <NuxtLink to="/overview" class="link">Identify your machine</NuxtLink>
+        on the overview page to manage its domain rules.
       </span>
     </div>
 

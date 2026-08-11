@@ -10,12 +10,17 @@ function isActive(path: string): boolean {
   <div class="min-h-screen bg-base-200">
     <div class="navbar sticky top-0 z-40 border-b border-base-300 bg-base-200">
       <div class="navbar-start">
-        <NuxtLink to="/" class="btn btn-ghost text-xl">
+        <NuxtLink to="/overview" class="btn btn-ghost text-xl">
           Pi-hole Frontend
         </NuxtLink>
       </div>
       <div class="navbar-center hidden lg:flex">
         <ul class="menu menu-horizontal px-1">
+          <li>
+            <NuxtLink to="/overview" :class="isActive('/overview') && 'menu-active'">
+              Overview
+            </NuxtLink>
+          </li>
           <li>
             <NuxtLink to="/dashboard" :class="isActive('/dashboard') && 'menu-active'">
               Dashboard
@@ -34,11 +39,6 @@ function isActive(path: string): boolean {
           <li>
             <NuxtLink to="/domains" :class="isActive('/domains') && 'menu-active'">
               Domain rules
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink to="/overview" :class="isActive('/overview') && 'menu-active'">
-              Overview
             </NuxtLink>
           </li>
         </ul>

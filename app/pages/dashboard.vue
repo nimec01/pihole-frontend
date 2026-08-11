@@ -54,8 +54,8 @@ const allTimeTopBlocked = computed(() => stats.value?.allTime?.topBlockedDomains
     <div v-if="!machine" role="alert" class="alert alert-warning sm:alert-horizontal">
       <span>
         <strong>No machine identified yet.</strong>
-        <NuxtLink to="/" class="link">Identify your machine</NuxtLink>
-        on the home page to see its dashboard.
+        <NuxtLink to="/overview" class="link">Identify your machine</NuxtLink>
+        on the overview page to see its dashboard.
       </span>
     </div>
 
@@ -88,7 +88,7 @@ const allTimeTopBlocked = computed(() => stats.value?.allTime?.topBlockedDomains
         <div v-if="!stats.configured" role="alert" class="alert alert-warning sm:alert-horizontal">
           <span>
             <strong>Pi-hole is not configured yet.</strong>
-            <NuxtLink to="/" class="link">Set it up on the home page</NuxtLink>
+            <NuxtLink to="/overview" class="link">Set it up on the overview page</NuxtLink>
             to see your machine's stats.
           </span>
         </div>

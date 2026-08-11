@@ -12,7 +12,7 @@ const { health, loading, refresh, lastUpdated, isConnected, blockingEnabled, aut
     <template v-else-if="!health.configured">
       <div
         class="badge badge-warning gap-1"
-        title="Pi-hole URL is not configured. See the setup guide on the home page."
+        title="Pi-hole URL is not configured. See the setup guide on the overview page."
       >
         <span class="status status-warning" />
         Setup required
