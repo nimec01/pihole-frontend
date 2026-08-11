@@ -20,6 +20,7 @@ export default defineNuxtConfig({
       blockingRefreshIntervalMs: 10_000,
       domainRulesRefreshIntervalMs: 15_000,
       overviewRefreshIntervalMs: 30_000,
+      globalListsRefreshIntervalMs: 30_000,
     },
   },
   modules: [

@@ -41,6 +41,11 @@ function isActive(path: string): boolean {
               Domain rules
             </NuxtLink>
           </li>
+          <li>
+            <NuxtLink to="/lists" :class="isActive('/lists') && 'menu-active'">
+              Blocklists
+            </NuxtLink>
+          </li>
         </ul>
       </div>
       <div class="navbar-end">
