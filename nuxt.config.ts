@@ -19,6 +19,7 @@ export default defineNuxtConfig({
       queryLogRefreshIntervalMs: 5_000,
       blockingRefreshIntervalMs: 10_000,
       domainRulesRefreshIntervalMs: 15_000,
+      overviewRefreshIntervalMs: 30_000,
     },
   },
   modules: [
