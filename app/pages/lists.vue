@@ -5,6 +5,8 @@ import RefreshIcon from '~icons/lucide/refresh-cw';
 import ShieldCheckIcon from '~icons/lucide/shield-check';
 import TriangleAlertIcon from '~icons/lucide/triangle-alert';
 
+useHead({ title: 'Global blocklists' });
+
 const {
   data,
   loading,

@@ -2,6 +2,8 @@
 import CheckIcon from '~icons/lucide/check';
 import RefreshIcon from '~icons/lucide/refresh-cw';
 
+useHead({ title: 'Overview' });
+
 const {
   health,
   loading: healthLoading,

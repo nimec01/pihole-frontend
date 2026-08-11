@@ -1,3 +1,7 @@
+<script setup lang="ts">
+useHead({ title: 'Blocking control' });
+</script>
+
 <template>
   <div class="space-y-6">
     <header>

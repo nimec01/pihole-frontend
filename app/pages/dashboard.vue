@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import RefreshIcon from '~icons/lucide/refresh-cw';
 
+useHead({ title: 'Dashboard' });
+
 const { selected: machine, detection } = usePiholeMachine();
 
 const ip = computed(() => machine.value?.ip ?? null);

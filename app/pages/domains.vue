@@ -6,6 +6,8 @@ import ShieldCheckIcon from '~icons/lucide/shield-check';
 import TriangleAlertIcon from '~icons/lucide/triangle-alert';
 import XIcon from '~icons/lucide/x';
 
+useHead({ title: 'Domain rules' });
+
 const { selected: machine } = usePiholeMachine();
 
 const ip = computed(() => machine.value?.ip ?? null);
