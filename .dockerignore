@@ -1,0 +1,41 @@
+.git
+.gitignore
+.github
+.gitattributes
+.agents
+.devcontainer
+.changeset
+.vscode
+
+# Node dependencies
+node_modules
+.pnpm-store
+
+# Nuxt dev/build outputs
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+logs
+*.log
+
+# Local env files (secrets are provided at container runtime)
+.env
+.env.*
+!.env.example
+
+# Tests
+tests
+e2e
+vitest.config.ts
+playwright.config.ts
+test-results
+playwright-report
+blob-report
+
+# Pi-hole
+etc-pihole
+
+.DS_Store
