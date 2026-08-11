@@ -29,9 +29,7 @@
       ],
       "matchCurrentVersion": ">=1.0.0",
       "groupName": "all patch updates",
-      "groupSlug": "all-patch",
-      "automerge": true,
-      "platformAutomerge": true
+      "groupSlug": "all-patch"
     },
     {
       "matchPackageNames": [
