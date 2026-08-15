@@ -277,6 +277,8 @@ const BLOCKED_STATUSES: ReadonlySet<string> = new Set([
   'GRAVITY_CNAME',
   'REGEX_CNAME',
   'DENYLIST_CNAME',
+  'SPECIAL_DOMAIN',
+  'DBBUSY',
 ]);
 
 const STATUS_REASON: Readonly<Record<string, string>> = {
