@@ -30,7 +30,7 @@ jobs:
         run: git pull --tags
 
       - name: Setup PNPM and Node
-        uses: pnpm/setup@v2
+        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2
 
       - name: Create Release Pull Request
         id: changesets

@@ -48,7 +48,7 @@ jobs:
           fetch-depth: 2
 
       - name: Setup PNPM and Node
-        uses: pnpm/setup@v2
+        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2
         with:
           runtime: node@24.18.0
 
