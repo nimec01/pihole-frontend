@@ -36,7 +36,7 @@
     "@changesets/cli": "2.31.1",
     "@iconify/json": "2.2.507",
     "@playwright/test": "1.62.1",
-    "@types/node": "26.1.2",
+    "@types/node": "26.6.6",
     "eslint": "10.8.0",
     "typescript": "6.0.3",
     "unplugin-icons": "23.0.1",

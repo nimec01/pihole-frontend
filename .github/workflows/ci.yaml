@@ -50,7 +50,7 @@ jobs:
       - name: Setup PNPM and Node
         uses: pnpm/setup@v2
         with:
-          runtime: node@24.18.0
+          runtime: node@26.13.0
 
       - name: Build
         run: pnpm build
