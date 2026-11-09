@@ -24,24 +24,24 @@
     "lint:fix": "eslint --fix"
   },
   "dependencies": {
-    "@tailwindcss/vite": "4.3.3",
-    "daisyui": "5.7.7",
+    "@tailwindcss/vite": "4.3.4",
+    "daisyui": "5.7.50",
     "nuxt": "4.5.1",
-    "tailwindcss": "4.3.3",
-    "vue": "3.5.40",
+    "tailwindcss": "4.3.4",
+    "vue": "3.5.45",
     "vue-router": "5.2.0"
   },
   "devDependencies": {
     "@antfu/eslint-config": "9.2.0",
     "@changesets/cli": "2.31.1",
-    "@iconify/json": "2.2.507",
+    "@iconify/json": "2.2.553",
     "@playwright/test": "1.62.1",
     "@types/node": "26.1.2",
     "eslint": "10.8.0",
     "typescript": "6.0.3",
     "unplugin-icons": "23.0.1",
     "unplugin-vue-components": "32.1.0",
-    "vitest": "4.1.10",
-    "vue-tsc": "3.3.8"
+    "vitest": "4.1.12",
+    "vue-tsc": "3.3.14"
   }
 }
