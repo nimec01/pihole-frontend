@@ -8,6 +8,9 @@ The frontend identifies the visitor's machine by IP address and scopes stats, qu
 logs, blocking control, and domain rules to that single client. It is built with Nuxt 4
 (Vue 3 + TypeScript), Tailwind CSS v4, and daisyUI v5.
 
+> [!NOTE]
+> This project was a implemented within two days and made heavy use of AI coding agents. There might be bugs. 
+
 ## Features
 
 - **Overview** (`/overview`) — connection/setup status and read-only Pi-hole overview:
