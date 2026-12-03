@@ -59,7 +59,7 @@ jobs:
     name: Build Docker Image
     needs: convert-to-object
     if: fromJSON(needs.convert-to-object.outputs.packagesRecord)['pihole-frontend']
-    uses: docker/github-builder/.github/workflows/build.yml@c4a1b216d96a8c85b45a9974b37857828274c808 # v1
+    uses: docker/github-builder/.github/workflows/build.yml@a31d2311da4d55e21b978c1c52bab82ba97d51ee # v1
     permissions:
       contents: write
       id-token: write
