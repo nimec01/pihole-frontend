@@ -37,7 +37,7 @@
     "@iconify/json": "2.2.507",
     "@playwright/test": "1.62.1",
     "@types/node": "26.1.2",
-    "eslint": "10.8.0",
+    "eslint": "10.14.0",
     "typescript": "6.0.3",
     "unplugin-icons": "23.0.1",
     "unplugin-vue-components": "32.1.0",
