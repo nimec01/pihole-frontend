@@ -1,4 +1,4 @@
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 
 ENV NUXT_TELEMETRY_DISABLED=1
 
@@ -14,7 +14,7 @@ COPY . .
 
 RUN pnpm build
 
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
